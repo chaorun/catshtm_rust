@@ -1,0 +1,20 @@
+[build-system]
+requires = ["maturin>=1,<2"]
+build-backend = "maturin"
+
+[project]
+name = "catshtm_rust"
+version = "0.1.0"
+description = "catsHTM-compatible fast access and cross-matching of large HDF5/HTM catalogs (astropy Table over native-dtype records)"
+authors = [{ name = "chaorun" }]
+requires-python = ">=3.12"
+dependencies = ["numpy", "astropy"]
+license = { text = "Apache-2.0" }
+classifiers = [
+    "Programming Language :: Rust",
+    "Programming Language :: Python :: 3",
+]
+
+[tool.maturin]
+python-source = "."
+module-name = "catshtm_rust._native"
