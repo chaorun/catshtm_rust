@@ -1,6 +1,6 @@
 [build-system]
-requires = ["maturin>=1,<2"]
-build-backend = "maturin"
+requires = ["setuptools>=64", "setuptools-rust"]
+build-backend = "setuptools.build_meta"
 
 [project]
 name = "catshtm_rust"
@@ -13,8 +13,5 @@ license = { text = "Apache-2.0" }
 classifiers = [
     "Programming Language :: Rust",
     "Programming Language :: Python :: 3",
+    "Intended Audience :: Science/Research",
 ]
-
-[tool.maturin]
-python-source = "."
-module-name = "catshtm_rust._native"

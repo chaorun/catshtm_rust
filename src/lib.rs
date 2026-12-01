@@ -1,8 +1,8 @@
-//! Native module of `catshtm_rust`: Python bindings over the `catshtm` core.
-//!
-//! All numeric data crosses the boundary as **raw native-dtype bytes** plus a
-//! numpy field layout — the Python shell (`pylib/catshtm_rust/__init__.py`)
-//! builds `np.recarray` / ndarray views without any per-value conversion.
+/// Native module of `catshtm_rust`: Python bindings over the `catshtm` core.
+///
+/// All numeric data crosses the boundary as **raw native-dtype bytes** plus a
+/// numpy field layout — the Python shell (`catshtm_rust/__init__.py`) builds
+/// astropy Tables without any per-value conversion.
 use std::path::PathBuf;
 
 use pyo3::exceptions::PyValueError;
@@ -226,7 +226,7 @@ fn xmatch_2cats<'py>(
 }
 
 #[pymodule]
-fn _native(m: &Bound<'_, PyModule>) -> PyResult<()> {
+fn native(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(cone_search_bytes, m)?)?;
     m.add_function(wrap_pyfunction!(search_htm_ind, m)?)?;
     m.add_function(wrap_pyfunction!(number_of_trixels, m)?)?;

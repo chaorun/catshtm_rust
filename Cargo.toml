@@ -5,8 +5,8 @@ edition = "2021"
 description = "native module behind the catshtm_rust Python package (catsHTM-compatible fast catalog access)"
 
 [lib]
-# The Python extension module imported as `catshtm_rust._native`.
-name = "_native"
+# The Python extension module imported as `catshtm_rust.native`.
+name = "native"
 crate-type = ["cdylib"]
 
 [dependencies]
