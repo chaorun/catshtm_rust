@@ -1,5 +1,18 @@
 from setuptools import setup
-from setuptools_rust import RustExtension
+
+try:
+    from setuptools_rust import RustExtension
+except ImportError as exc:
+    # setup.py must never install anything itself (no subprocess pip from a
+    # build script).  The build dependency is installed once, from
+    # requirements.txt:
+    #     python3 -m pip install -r requirements.txt
+    raise RuntimeError(
+        "missing build dependency: `setuptools-rust`.  "
+        "Install it once with:\n"
+        "    python3 -m pip install -r requirements.txt\n"
+        "(setup.py never installs packages itself)"
+    ) from exc
 
 setup(
     name="catshtm_rust",
