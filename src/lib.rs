@@ -102,6 +102,7 @@ fn payload_to_tuple(py: Python<'_>, res: RawConeResult) -> PyResult<Bound<'_, Py
     }
 }
 
+#[allow(clippy::too_many_arguments)]
 #[pyfunction]
 #[pyo3(signature = (cat_name, ra, dec, radius, units=None, catalogs_dir=None, cat_dir=None, base=None, only_cone=None, col_ra=None, col_dec=None))]
 fn cone_search_bytes<'py>(
@@ -139,6 +140,7 @@ fn cone_search_bytes<'py>(
     payload_to_tuple(py, res)
 }
 
+#[allow(clippy::too_many_arguments)]
 #[pyfunction]
 #[pyo3(signature = (cat_name, ra, dec, radius, units=None, catalogs_dir=None, cat_dir=None, base=None))]
 fn search_htm_ind(
@@ -176,9 +178,11 @@ fn number_of_trixels(
 ) -> PyResult<usize> {
     let (root, dir, base_name) = resolve_paths(cat_name, catalogs_dir, cat_dir, base);
     let cat = catshtm::Catalog::open_with_base(root, &dir, &base_name);
-    Ok(cat.number_of_trixels().map_err(|e| py_err(&e.to_string()))?)
+    cat.number_of_trixels()
+        .map_err(|e| py_err(&e.to_string()))
 }
 
+#[allow(clippy::too_many_arguments)]
 #[pyfunction]
 #[pyo3(signature = (catname1, catname2, search_radius, units=None, catalogs_dir=None, output_dir=None, parallel=None))]
 fn xmatch_2cats<'py>(
