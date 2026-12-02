@@ -7,7 +7,22 @@ returning **`astropy.table.Table`** with units attached.
 基于 [catsHTM](https://webhome.weizmann.ac.il/home/eofek/matlab/doc/catsHTM_Content.html)
 大数据表层(HDF5/HTM 格式)的 Rust 加速 Python 包:锥检索、交叉匹配、trixel 读取,
 返回挂好单位的 **`astropy.table.Table`**。
+<<<<<<< HEAD
 国内云盘的星表来源可以参考https://github.com/chaorun/catsHTM/blob/master/CATALOGUES.md
+=======
+
+## Layout / Layout 说明
+
+Single-crate distribution: the catshtm core sources are vendored in `src/`
+alongside the PyO3 bindings — a bare clone of this repo builds on its own,
+and the core modules are synced verbatim from the upstream development tree.
+`make test` runs the embedded core unit tests; `make build` compiles natively.
+
+单 crate 发行:catshtm 核心源码直接内嵌在 `src/`(与 PyO3 绑定同级),仓库
+单 clone 即可构建;核心模块自上游开发树逐字节同步。`make test` 跑内嵌核心
+单测,`make build` 原生编译。
+
+>>>>>>> 2e1e76d (single-crate distribution: embed the catshtm core sources in this repo)
 ## Install — Option 1 (classic)  安装 — 方式一(经典)
 
 Compile the PyO3 extension at setup time, inside your current environment.

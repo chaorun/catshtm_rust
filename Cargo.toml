@@ -10,6 +10,12 @@ name = "native"
 crate-type = ["cdylib"]
 
 [dependencies]
-catshtm = { path = "../catshtm-rs" }
+# Embedded core's dependencies (the core source lives in src/, single crate)
+hdf5-pure = "0.48"
+consus-mat = { version = "0.5", features = ["std", "compress"] }
+thiserror = "2"
+itoa = "1"
+ryu = "1"
+base64 = "0.22"
 # abi3 wheels: one build imports on a range of interpreter versions.
 pyo3 = { version = "0.24", features = ["extension-module", "abi3-py39"] }

@@ -9,9 +9,60 @@ use pyo3::exceptions::PyValueError;
 use pyo3::types::{PyBytes, PyDict, PyDictMethods, PyList, PyString, PyTuple};
 use pyo3::prelude::*;
 
-use catshtm::catalog::{ConeSearchOptions, RawConeResult, RawPayload};
-use catshtm::xmatch::{self, XmatchOptions};
-use catshtm::{get_cat_base_name, get_cat_dir};
+// Embedded catshtm core (single-crate distribution; sources synced verbatim
+// from the upstream development tree, anchor commit recorded in the repo log).
+pub mod catalog;
+pub mod celestial;
+pub mod error;
+pub mod htm;
+pub mod io;
+pub mod matmeta;
+pub mod xmatch;
+
+pub use catalog::{AngleUnit, Catalog, ConeSearchOptions};
+pub use htm::HtmIndex;
+pub use matmeta::ColMeta;
+pub use xmatch::XmatchOptions;
+
+use crate::catalog::{RawConeResult, RawPayload};
+
+/// Return the on-disk subdirectory of a catalog (`script.get_CatDir`).
+///
+/// Well-known catalog names are mapped to their product directory; anything
+/// else is used verbatim.
+pub fn get_cat_dir(cat_name: &str) -> &str {
+    match cat_name {
+        "TMASS" => "2MASS",
+        "TMASSxsc" => "2MASSxsc",
+        "DECaLS" => "DECaLS/DR5",
+        "GAIADR1" => "GAIA/DR1",
+        "GAIADR2" => "GAIA/DR2",
+        "GAIAEDR3" => "GAIA/DRE3",
+        "GALEX" => "GALEX/DR6Plus7",
+        "HSCv2" => "HST/HSCv2",
+        "IPHAS" => "IPHAS/DR2",
+        "NEDz" => "NED/20180502",
+        "SDSSDR10" => "SDSS/DR10",
+        "SDSSoffset" => "SDSS/DR14offset",
+        "SpecSDSS" => "SpecSDSS/DR14",
+        "SAGE" => "Spitzer/SAGE",
+        "IRACgc" => "Spitzer/IRACgc",
+        "UKIDSS" => "UKIDSS/DR10",
+        "VISTAviking" => "VISTA/Viking/DR2",
+        "VSTatlas" => "VST/ATLAS/DR3",
+        "VSTkids" => "VST/KiDS/DR3",
+        "ztfSrcLCDR1" => "./ZTF/SrcLCDR1",
+        "ztfDR1var" => "./ZTF/ztfDR1var",
+        "ATLASREFCAT2" => "ATLASREFCAT2",
+        other => other,
+    }
+}
+
+/// Return the on-disk file-name prefix of a catalog
+/// (`script.get_CatBaseName`); currently the identity.
+pub fn get_cat_base_name(cat_name: &str) -> &str {
+    cat_name
+}
 
 fn py_err(exc: &str) -> PyErr {
     PyValueError::new_err(exc.to_string())
@@ -122,7 +173,7 @@ fn cone_search_bytes<'py>(
     let (root, dir, base_name) = resolve_paths(cat_name, catalogs_dir, cat_dir, base);
     let mut opts = ConeSearchOptions::default();
     if let Some(u) = units {
-        opts.radius_units = catshtm::AngleUnit::parse(u).map_err(|e| py_err(&e.to_string()))?;
+        opts.radius_units = crate::AngleUnit::parse(u).map_err(|e| py_err(&e.to_string()))?;
     }
     if let Some(v) = only_cone {
         opts.only_cone = v;
@@ -133,7 +184,7 @@ fn cone_search_bytes<'py>(
     if let Some(c) = col_dec {
         opts.col_dec = c;
     }
-    let cat = catshtm::Catalog::open_with_base(root, &dir, &base_name);
+    let cat = crate::Catalog::open_with_base(root, &dir, &base_name);
     let res = py
         .allow_threads(|| cat.cone_search_raw(ra, dec, radius, &opts))
         .map_err(|e| py_err(&e.to_string()))?;
@@ -155,10 +206,10 @@ fn search_htm_ind(
 ) -> PyResult<Vec<i64>> {
     let (root, dir, base_name) = resolve_paths(cat_name, catalogs_dir, cat_dir, base);
     let radius_units = match units {
-        Some(u) => catshtm::AngleUnit::parse(u).map_err(|e| py_err(&e.to_string()))?,
-        None => catshtm::AngleUnit::Arcsec,
+        Some(u) => crate::AngleUnit::parse(u).map_err(|e| py_err(&e.to_string()))?,
+        None => crate::AngleUnit::Arcsec,
     };
-    let cat = catshtm::Catalog::open_with_base(root, &dir, &base_name);
+    let cat = crate::Catalog::open_with_base(root, &dir, &base_name);
     let index = cat.index().map_err(|e| py_err(&e.to_string()))?;
     let radius_rad = radius_units.to_radians(radius);
     Ok(index
@@ -177,7 +228,7 @@ fn number_of_trixels(
     base: Option<&str>,
 ) -> PyResult<usize> {
     let (root, dir, base_name) = resolve_paths(cat_name, catalogs_dir, cat_dir, base);
-    let cat = catshtm::Catalog::open_with_base(root, &dir, &base_name);
+    let cat = crate::Catalog::open_with_base(root, &dir, &base_name);
     cat.number_of_trixels()
         .map_err(|e| py_err(&e.to_string()))
 }
@@ -202,7 +253,7 @@ fn xmatch_2cats<'py>(
         ..XmatchOptions::default()
     };
     if let Some(u) = units {
-        opts.radius_units = catshtm::AngleUnit::parse(u).map_err(|e| py_err(&e.to_string()))?;
+        opts.radius_units = crate::AngleUnit::parse(u).map_err(|e| py_err(&e.to_string()))?;
     }
     if let Some(p) = parallel {
         opts.parallel = p;
