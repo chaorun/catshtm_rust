@@ -7,7 +7,7 @@ returning **`astropy.table.Table`** with units attached.
 基于 [catsHTM](https://webhome.weizmann.ac.il/home/eofek/matlab/doc/catsHTM_Content.html)
 大数据表层(HDF5/HTM 格式)的 Rust 加速 Python 包:锥检索、交叉匹配、trixel 读取,
 返回挂好单位的 **`astropy.table.Table`**。
-
+国内云盘的星表来源可以参考https://github.com/chaorun/catsHTM/blob/master/CATALOGUES.md
 ## Install — Option 1 (classic)  安装 — 方式一(经典)
 
 Compile the PyO3 extension at setup time, inside your current environment.
